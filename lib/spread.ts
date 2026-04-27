@@ -2,12 +2,6 @@ const DEG2RAD = Math.PI / 180
 const RAD2DEG = 180 / Math.PI
 const EARTH_RADIUS_M = 6_371_000
 
-// Rothermel constants — Mediterranean pine / maquis (Fuel Model 7)
-// C and B are calibrated for U in m/min (not km/h, not ft/min)
-const R0 = 2.0    // base spread rate m/min
-const C = 0.0019  // wind coefficient (Fuel Model 7, m/min units)
-const B = 1.4     // wind exponent
-
 export function toRad(deg: number): number {
   return deg * DEG2RAD
 }
@@ -80,12 +74,17 @@ export function rothermelRate(
   windDirDeg: number,
   spreadBearingDeg: number,
   slopeAngleDeg: number,
-  slopeAspectDeg: number
+  slopeAspectDeg: number,
+  humidityPercent = 50,
+  temperatureC = 20,
+  fuelR0 = 2.0,
+  fuelC = 0.0019,
+  fuelB = 1.4
 ): number {
   // Convert km/h → m/min (1 km/h = 1000/60 m/min ≈ 16.667)
   const U = windSpeedKmh * (1000 / 60)
   const angleDiff = toRad(windDirDeg - spreadBearingDeg)
-  const φv = C * Math.pow(U, B) * Math.cos(angleDiff)
+  const φv = fuelC * Math.pow(U, fuelB) * Math.cos(angleDiff)
 
   // Slope factor — slope aspect aligned with spread direction
   const slopeRad = toRad(slopeAngleDeg)
@@ -93,8 +92,14 @@ export function rothermelRate(
   const effectiveTan = Math.tan(slopeRad) * Math.cos(slopeDiff)
   const φs = 5.275 * effectiveTan * effectiveTan
 
-  const R = R0 * (1 + Math.max(0, φv)) * (1 + φs)
-  return Math.max(R0, R) // floor at base rate
+  // Humidity factor: high humidity slows spread exponentially
+  const φm = Math.exp(-0.05 * humidityPercent)
+
+  // Temperature factor: warmer air accelerates spread, 20°C is baseline
+  const φt = 1 + (temperatureC - 20) * 0.02
+
+  const R = fuelR0 * (1 + Math.max(0, φv)) * (1 + φs) * φm * Math.max(0.1, φt)
+  return Math.max(fuelR0 * φm * Math.max(0.1, φt), R)
 }
 
 /**

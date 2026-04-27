@@ -22,10 +22,17 @@ export interface SpreadPrediction {
   polygon: [number, number][]
 }
 
+export interface WeatherData {
+  humidity_percent: number
+  temperature_celsius: number
+}
+
 export interface SpreadResponse {
   fire_point: { lat: number; lng: number }
   wind: WindData
   slope: SlopeData
+  weather: WeatherData
+  fuel_type: string
   predictions: SpreadPrediction[]
 }
 
@@ -34,6 +41,8 @@ export interface OpenMeteoResponse {
     time: string[]
     wind_speed_10m: number[]
     wind_direction_10m: number[]
+    relative_humidity_2m: number[]
+    temperature_2m: number[]
   }
 }
 
