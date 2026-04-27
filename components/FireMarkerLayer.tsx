@@ -36,9 +36,16 @@ function confidenceLabel(conf: string): string {
   return conf
 }
 
+const SPREAD_STYLES: Record<number, { color: string; opacity: number }> = {
+  1: { color: "#ff6b00", opacity: 0.4 },
+  3: { color: "#ff0000", opacity: 0.3 },
+  6: { color: "#990000", opacity: 0.2 },
+}
+
 export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
   const map = useMap()
   const layerRef = useRef<L.LayerGroup | null>(null)
+  const spreadLayerRef = useRef<L.LayerGroup | null>(null)
 
   useEffect(() => {
     if (layerRef.current) {
@@ -88,6 +95,7 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
       })
 
       const satellite = fire.satellite || "N/A"
+      const btnId = `spread-btn-${fire.lat.toFixed(6)}-${fire.lng.toFixed(6)}`
       const popupContent = `
         <div style="min-width:200px;font-family:-apple-system,sans-serif;">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #333;">
@@ -124,11 +132,79 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
               <td style="padding:3px 0;text-align:right;font-size:11px;">${fire.lat.toFixed(4)}°N, ${fire.lng.toFixed(4)}°E</td>
             </tr>
           </table>
+          <button
+            id="${btnId}"
+            style="
+              margin-top:10px;
+              width:100%;
+              padding:6px 0;
+              background:#f97316;
+              color:#fff;
+              border:none;
+              border-radius:4px;
+              font-size:12px;
+              font-weight:600;
+              cursor:pointer;
+            "
+          >Yayılım Tahmini Göster</button>
         </div>
       `
 
       const marker = L.marker([fire.lat, fire.lng], { icon })
       marker.bindPopup(popupContent, { maxWidth: 260 })
+
+      marker.on("popupopen", () => {
+        const btn = document.getElementById(btnId)
+        if (!btn) return
+
+        btn.addEventListener("click", async () => {
+          btn.textContent = "Hesaplanıyor..."
+          btn.setAttribute("disabled", "true")
+
+          try {
+            const res = await fetch("/api/spread", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ lat: fire.lat, lng: fire.lng, frp: fire.frp, hours: [1, 3, 6] }),
+            })
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`)
+            const data = await res.json()
+
+            if (spreadLayerRef.current) {
+              map.removeLayer(spreadLayerRef.current)
+            }
+            const spreadLayer = L.layerGroup()
+
+            // Draw largest first so smaller polygons render on top
+            const sorted = [...data.predictions].sort(
+              (a: { hours: number }, b: { hours: number }) => b.hours - a.hours
+            )
+            sorted.forEach((pred: { hours: number; polygon: [number, number][] }) => {
+              const style = SPREAD_STYLES[pred.hours]
+              if (!style) return
+              L.polygon(pred.polygon, {
+                color: style.color,
+                fillColor: style.color,
+                fillOpacity: style.opacity,
+                weight: 1,
+                opacity: 0.8,
+              }).addTo(spreadLayer)
+            })
+
+            spreadLayer.addTo(map)
+            spreadLayerRef.current = spreadLayer
+
+            btn.textContent = "Yayılım Tahmini Göster"
+            btn.removeAttribute("disabled")
+          } catch {
+            alert("Yayılım tahmini hesaplanamadı. Lütfen tekrar deneyin.")
+            btn.textContent = "Yayılım Tahmini Göster"
+            btn.removeAttribute("disabled")
+          }
+        })
+      })
+
       layer.addLayer(marker)
     })
 
@@ -139,9 +215,11 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
       if (layerRef.current) {
         map.removeLayer(layerRef.current)
       }
+      if (spreadLayerRef.current) {
+        map.removeLayer(spreadLayerRef.current)
+      }
     }
   }, [fires, map])
 
   return null
 }
-
