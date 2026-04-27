@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react"
 import { useMap } from "react-leaflet"
 import L from "leaflet"
 import type { FirePoint } from "@/types/fire"
+import type { FuelType } from "@/lib/fuel"
+import { FUEL_LABELS } from "@/lib/fuel"
 
 interface FireMarkerLayerProps {
   fires: FirePoint[]
@@ -96,6 +98,9 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
 
       const satellite = fire.satellite || "N/A"
       const btnId = `spread-btn-${fire.lat.toFixed(6)}-${fire.lng.toFixed(6)}`
+      const nemId = `nem-${btnId}`
+      const sicId = `sic-${btnId}`
+      const fuelId = `fuel-${btnId}`
       const popupContent = `
         <div style="min-width:200px;font-family:-apple-system,sans-serif;">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #333;">
@@ -130,6 +135,18 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
             <tr>
               <td style="padding:3px 0;color:#999;">Konum</td>
               <td style="padding:3px 0;text-align:right;font-size:11px;">${fire.lat.toFixed(4)}°N, ${fire.lng.toFixed(4)}°E</td>
+            </tr>
+            <tr id="${fuelId}" style="display:none;">
+              <td style="padding:3px 0;color:#999;">Yakıt Tipi</td>
+              <td id="${fuelId}-val" style="padding:3px 0;text-align:right;font-weight:600;color:#a3e635;"></td>
+            </tr>
+            <tr id="${nemId}" style="display:none;">
+              <td style="padding:3px 0;color:#999;">Nem</td>
+              <td id="${nemId}-val" style="padding:3px 0;text-align:right;font-weight:600;color:#60a5fa;"></td>
+            </tr>
+            <tr id="${sicId}" style="display:none;">
+              <td style="padding:3px 0;color:#999;">Sıcaklık</td>
+              <td id="${sicId}-val" style="padding:3px 0;text-align:right;font-weight:600;color:#f59e0b;"></td>
             </tr>
           </table>
           <button
@@ -170,6 +187,23 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
 
             if (!res.ok) throw new Error(`HTTP ${res.status}`)
             const data = await res.json()
+
+            if (data.fuel_type) {
+              const fuelRow = document.getElementById(fuelId)
+              const fuelVal = document.getElementById(`${fuelId}-val`)
+              if (fuelRow) fuelRow.style.display = ""
+              if (fuelVal) fuelVal.textContent = FUEL_LABELS[data.fuel_type as FuelType] ?? data.fuel_type
+            }
+            if (data.weather) {
+              const nemRow = document.getElementById(nemId)
+              const sicRow = document.getElementById(sicId)
+              const nemVal = document.getElementById(`${nemId}-val`)
+              const sicVal = document.getElementById(`${sicId}-val`)
+              if (nemRow) nemRow.style.display = ""
+              if (sicRow) sicRow.style.display = ""
+              if (nemVal) nemVal.textContent = `%${data.weather.humidity_percent}`
+              if (sicVal) sicVal.textContent = `${data.weather.temperature_celsius}°C`
+            }
 
             if (spreadLayerRef.current) {
               map.removeLayer(spreadLayerRef.current)
