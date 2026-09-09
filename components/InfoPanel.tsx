@@ -1,7 +1,9 @@
 "use client"
 
-import { Flame, Clock, RefreshCw, Calendar } from "lucide-react"
+import { useState } from "react"
+import { Flame, Clock, RefreshCw, Calendar, Info } from "lucide-react"
 import type { DayRange, FireSource } from "@/types/fire"
+import DataInfoModal from "./DataInfoModal"
 
 interface InfoPanelProps {
   fireCount: number
@@ -37,6 +39,8 @@ export default function InfoPanel({
   onDayRangeChange,
   loading,
 }: InfoPanelProps) {
+  const [showInfo, setShowInfo] = useState(false)
+
   return (
     <div className="absolute top-4 left-4 z-[1000] w-64 select-none">
       {/* Logo */}
@@ -62,9 +66,18 @@ export default function InfoPanel({
       {/* Stats */}
       <div className="bg-black/85 backdrop-blur-md border border-orange-500/30 rounded-xl p-4 mb-3 shadow-2xl">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-gray-400 text-xs uppercase tracking-wider">
-            Aktif Yangın
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-gray-400 text-xs uppercase tracking-wider">
+              Aktif Yangın
+            </span>
+            <button
+              onClick={() => setShowInfo(true)}
+              className="text-gray-600 hover:text-orange-400 transition-colors"
+              aria-label="Veri kaynakları ve sınırlamalar"
+            >
+              <Info className="w-3 h-3" />
+            </button>
+          </div>
           {loading && (
             <RefreshCw className="w-3 h-3 text-orange-400 animate-spin" />
           )}
@@ -137,6 +150,8 @@ export default function InfoPanel({
           Open-Meteo.com
         </a>
       </p>
+
+      <DataInfoModal isOpen={showInfo} onClose={() => setShowInfo(false)} />
     </div>
   )
 }
