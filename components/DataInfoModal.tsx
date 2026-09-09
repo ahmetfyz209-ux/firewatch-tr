@@ -38,10 +38,26 @@ export default function DataInfoModal({ isOpen, onClose }: DataInfoModalProps) {
               Yangın verisi
             </h3>
             <p>
-              NASA FIRMS (VIIRS ve MODIS uyduları). Uydu geçişlerine bağlı
-              olduğu için yakın gerçek zamanlıdır — birkaç saate kadar
-              gecikme olabilir, anlık değildir.
+              NASA FIRMS. Uydu geçişlerine bağlı olduğu için yakın gerçek
+              zamanlıdır — genelde 3 saate kadar gecikme olabilir, anlık
+              değildir.
             </p>
+            <ul className="mt-2 space-y-1.5">
+              <li>
+                <span className="text-gray-200 font-medium">
+                  VIIRS SNPP
+                </span>{" "}
+                — 375 metre çözünürlük, küçük ve yeni yangınları daha iyi
+                yakalar, gece performansı daha güçlü.
+              </li>
+              <li>
+                <span className="text-gray-200 font-medium">
+                  MODIS NRT
+                </span>{" "}
+                — 1 km çözünürlük, daha kaba ama 1999&apos;dan beri
+                kesintisiz veri sağlıyor.
+              </li>
+            </ul>
           </section>
 
           <section>
