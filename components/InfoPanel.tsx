@@ -55,7 +55,7 @@ export default function InfoPanel({
           </div>
         </div>
         <p className="text-gray-500 text-[10px] mt-2 leading-relaxed">
-          NASA FIRMS uydu verileriyle gerçek zamanlı yangın takibi
+          NASA FIRMS uydu verileriyle yakın gerçek zamanlı yangın takibi
         </p>
       </div>
 
@@ -124,6 +124,19 @@ export default function InfoPanel({
           ))}
         </div>
       </div>
+
+      {/* Disclaimer & data attribution */}
+      <p className="text-gray-600 text-[9px] mt-3 px-1 leading-relaxed">
+        Resmi bir uyarı kaynağı değildir, AFAD/OGM yerine geçmez. Hava verisi:{" "}
+        <a
+          href="https://open-meteo.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-gray-400"
+        >
+          Open-Meteo.com
+        </a>
+      </p>
     </div>
   )
 }

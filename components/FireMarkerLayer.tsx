@@ -164,6 +164,9 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
               cursor:pointer;
             "
           >Yayılım Tahmini Göster</button>
+          <p style="margin-top:8px;font-size:10px;color:#6b7280;line-height:1.4;">
+            ⚠️ Yayılım tahmini bir model çıktısıdır, resmi veri değildir. Gerçek olaylarda AFAD/OGM duyurularını esas alın.
+          </p>
         </div>
       `
 
