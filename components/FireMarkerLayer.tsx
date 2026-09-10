@@ -55,14 +55,21 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
     }
     const layer = L.layerGroup()
 
+    // Above this count, skip the animated pulse rings entirely — with
+    // thousands of markers, continuously-animating CSS rings are what
+    // actually bog phones down, not the marker count itself.
+    const animate = fires.length <= 500
+
     fires.forEach((fire) => {
       const size = getMarkerSize(fire.frp)
       const colors = getMarkerColor(fire.brightness)
+      const wrap = animate ? size * 3 : size
 
       const icon = L.divIcon({
         className: "",
-        html: `
-          <div style="position:relative;width:${size * 3}px;height:${size * 3}px;display:flex;align-items:center;justify-content:center;">
+        html: animate
+          ? `
+          <div style="position:relative;width:${wrap}px;height:${wrap}px;display:flex;align-items:center;justify-content:center;">
             <div style="
               position:absolute;
               width:${size * 3}px;
@@ -90,10 +97,19 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
               box-shadow:0 0 ${size}px ${colors.ring};
             "></div>
           </div>
+        `
+          : `
+          <div style="
+            width:${size}px;
+            height:${size}px;
+            border-radius:50%;
+            background:${colors.core};
+            box-shadow:0 0 ${Math.min(size, 6)}px ${colors.ring};
+          "></div>
         `,
-        iconSize: [size * 3, size * 3],
-        iconAnchor: [(size * 3) / 2, (size * 3) / 2],
-        popupAnchor: [0, -(size * 1.5)],
+        iconSize: [wrap, wrap],
+        iconAnchor: [wrap / 2, wrap / 2],
+        popupAnchor: [0, -(wrap / 2)],
       })
 
       const satellite = fire.satellite || "N/A"

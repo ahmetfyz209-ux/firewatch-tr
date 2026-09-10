@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Flame, Clock, RefreshCw, Calendar, Info } from "lucide-react"
+import { Flame, Clock, RefreshCw, Calendar, Info, ChevronUp, ChevronDown } from "lucide-react"
 import type { DayRange, FireSource } from "@/types/fire"
 import DataInfoModal from "./DataInfoModal"
 
@@ -40,23 +40,51 @@ export default function InfoPanel({
   loading,
 }: InfoPanelProps) {
   const [showInfo, setShowInfo] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
+
+  if (collapsed) {
+    return (
+      <div className="absolute top-4 left-4 z-[1000] select-none">
+        <button
+          onClick={() => setCollapsed(false)}
+          className="flex items-center gap-2 bg-black/85 backdrop-blur-md border border-orange-500/30 rounded-full pl-3 pr-3.5 py-2 shadow-2xl"
+          aria-label="Paneli genişlet"
+        >
+          <Flame className="w-4 h-4 text-orange-400" />
+          <span className="text-orange-400 font-bold text-sm tabular-nums">
+            {loading ? "…" : fireCount.toLocaleString("tr-TR")}
+          </span>
+          <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+        </button>
+      </div>
+    )
+  }
 
   return (
-    <div className="absolute top-4 left-4 z-[1000] w-64 select-none">
+    <div className="absolute top-4 left-4 z-[1000] w-64 max-w-[calc(100vw-2rem)] select-none">
       {/* Logo */}
       <div className="bg-black/85 backdrop-blur-md border border-orange-500/30 rounded-xl p-4 mb-3 shadow-2xl">
-        <div className="flex items-center gap-3 mb-1">
-          <div className="w-9 h-9 rounded-lg bg-orange-500/20 border border-orange-500/50 flex items-center justify-center flex-shrink-0">
-            <Flame className="w-5 h-5 text-orange-400" />
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-3 mb-1">
+            <div className="w-9 h-9 rounded-lg bg-orange-500/20 border border-orange-500/50 flex items-center justify-center flex-shrink-0">
+              <Flame className="w-5 h-5 text-orange-400" />
+            </div>
+            <div>
+              <h1 className="text-white font-bold text-base leading-tight tracking-wide">
+                FireWatch
+              </h1>
+              <span className="text-orange-400 text-xs font-semibold tracking-widest uppercase">
+                Türkiye
+              </span>
+            </div>
           </div>
-          <div>
-            <h1 className="text-white font-bold text-base leading-tight tracking-wide">
-              FireWatch
-            </h1>
-            <span className="text-orange-400 text-xs font-semibold tracking-widest uppercase">
-              Türkiye
-            </span>
-          </div>
+          <button
+            onClick={() => setCollapsed(true)}
+            className="text-gray-500 hover:text-gray-300 transition-colors flex-shrink-0"
+            aria-label="Paneli küçült"
+          >
+            <ChevronUp className="w-4 h-4" />
+          </button>
         </div>
         <p className="text-gray-500 text-[10px] mt-2 leading-relaxed">
           NASA FIRMS uydu verileriyle yakın gerçek zamanlı yangın takibi
