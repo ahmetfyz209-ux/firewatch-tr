@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
 import Papa from "papaparse"
 import type { FirePoint, FireSource, DayRange, FiresResponse } from "@/types/fire"
+import { countLocations, industrialSiteAt, isInTurkey } from "@/lib/detections"
 
 const API_KEY = process.env.NASA_FIRMS_API_KEY
-const TURKEY_BBOX = "26,36,45,42"
+const TURKEY_BBOX = "25.6,35.7,44.9,42.2"
 
 // Suomi NPP 2 Kasım 2026'da veri üretmeyi bıraktı; VIIRS artık NOAA-20 ve
 // NOAA-21 uydularından geliyor.
@@ -92,8 +93,16 @@ export async function GET(request: NextRequest) {
       fires = fires.filter((f) => acquiredAt(f) >= since)
     }
 
+    fires = fires
+      .filter((f) => isInTurkey(f.lat, f.lng))
+      .map((f) => ({ ...f, industrialSite: industrialSiteAt(f) }))
+
     const response: FiresResponse = {
       fires,
+      locationCount: countLocations(
+        fires.filter((f) => !f.industrialSite),
+        source
+      ),
       fetchedAt: new Date().toISOString(),
       source,
       dayRange,

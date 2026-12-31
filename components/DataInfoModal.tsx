@@ -60,8 +60,19 @@ export default function DataInfoModal({ isOpen, onClose }: DataInfoModalProps) {
               </li>
             </ul>
             <p className="mt-2">
-              Uydular ısı tespit eder: sanayi tesisleri, gaz bacaları ve anız
-              yakma da haritada nokta olarak görünebilir.
+              Uydular yangını değil ısıyı görür; anız yakma ve fabrikalar da
+              nokta olarak çıkar. Bilinen demir çelik, çimento ve rafineri
+              tesislerindeki noktalar gri gösterilir ve sayılmaz. Bu liste
+              eksiksiz değildir ve tesis yanında çıkan bir yangın da gri
+              görünebilir.
+            </p>
+            <p className="mt-2">
+              &quot;Ayrı yer&quot; sayısında birbirine 1 km&apos;den (MODIS
+              için 2 km) yakın noktalar tek sayılır.
+            </p>
+            <p className="mt-2 text-gray-400 text-xs">
+              Tesis konumları: Global Energy Monitor, Climate TRACE,
+              Wikipedia. Ülke sınırı: Natural Earth.
             </p>
           </section>
 

@@ -32,7 +32,9 @@ const REFRESH_INTERVAL = 5 * 60 * 1000 // 5 dakika
 
 export default function Home() {
   const [fires, setFires] = useState<FirePoint[]>([])
+  const [locationCount, setLocationCount] = useState(0)
   const [fetchedAt, setFetchedAt] = useState<string | null>(null)
+  const [panelCollapsed, setPanelCollapsed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [source, setSource] = useState<FireSource>("VIIRS")
@@ -55,6 +57,7 @@ export default function Home() {
         }
         const data: FiresResponse = await res.json()
         setFires(data.fires)
+        setLocationCount(data.locationCount)
         setFetchedAt(data.fetchedAt)
       } catch (err) {
         setError(
@@ -83,16 +86,25 @@ export default function Home() {
     }
   }, [fetchFires])
 
+  // Telefonda nokta detayı panelin altında kalmasın
+  const handlePopupOpen = useCallback(() => {
+    if (window.innerWidth < 640) setPanelCollapsed(true)
+  }, [])
+
   return (
     <div style={{ width: "100vw", height: "100dvh", position: "relative", overflow: "hidden" }}>
-      <FireMap fires={fires} />
+      <FireMap fires={fires} onPopupOpen={handlePopupOpen} />
 
       <InfoPanel
-        fireCount={fires.length}
+        locationCount={locationCount}
+        pointCount={fires.length}
+        industrialCount={fires.filter((f) => f.industrialSite).length}
         fetchedAt={fetchedAt}
         dayRange={dayRange}
         onDayRangeChange={(d) => setDayRange(d)}
         loading={loading}
+        collapsed={panelCollapsed}
+        onCollapsedChange={setPanelCollapsed}
       />
 
       <Controls

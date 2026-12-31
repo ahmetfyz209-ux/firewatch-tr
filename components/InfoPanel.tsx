@@ -6,11 +6,15 @@ import type { DayRange, FireSource } from "@/types/fire"
 import DataInfoModal from "./DataInfoModal"
 
 interface InfoPanelProps {
-  fireCount: number
+  locationCount: number
+  pointCount: number
+  industrialCount: number
   fetchedAt: string | null
   dayRange: DayRange
   onDayRangeChange: (d: DayRange) => void
   loading: boolean
+  collapsed: boolean
+  onCollapsedChange: (c: boolean) => void
 }
 
 const DAY_OPTIONS: { label: string; value: DayRange }[] = [
@@ -33,26 +37,29 @@ function formatFetchTime(iso: string): string {
 }
 
 export default function InfoPanel({
-  fireCount,
+  locationCount,
+  pointCount,
+  industrialCount,
   fetchedAt,
   dayRange,
   onDayRangeChange,
   loading,
+  collapsed,
+  onCollapsedChange,
 }: InfoPanelProps) {
   const [showInfo, setShowInfo] = useState(false)
-  const [collapsed, setCollapsed] = useState(false)
 
   if (collapsed) {
     return (
       <div className="absolute top-4 left-4 z-[1000] select-none">
         <button
-          onClick={() => setCollapsed(false)}
+          onClick={() => onCollapsedChange(false)}
           className="flex items-center gap-2 bg-black/85 backdrop-blur-md border border-orange-500/30 rounded-full pl-3 pr-3.5 py-2 shadow-2xl"
           aria-label="Paneli genişlet"
         >
           <Flame className="w-4 h-4 text-orange-400" />
           <span className="text-orange-400 font-bold text-sm tabular-nums">
-            {loading ? "…" : fireCount.toLocaleString("tr-TR")}
+            {loading ? "…" : locationCount.toLocaleString("tr-TR")}
           </span>
           <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
         </button>
@@ -61,6 +68,7 @@ export default function InfoPanel({
   }
 
   return (
+    <>
     <div className="absolute top-4 left-4 z-[1000] w-64 max-w-[calc(100vw-5.5rem)] select-none">
       {/* Logo */}
       <div className="bg-black/85 backdrop-blur-md border border-orange-500/30 rounded-xl p-4 mb-3 shadow-2xl">
@@ -79,14 +87,14 @@ export default function InfoPanel({
             </div>
           </div>
           <button
-            onClick={() => setCollapsed(true)}
+            onClick={() => onCollapsedChange(true)}
             className="text-gray-500 hover:text-gray-300 transition-colors flex-shrink-0"
             aria-label="Paneli küçült"
           >
             <ChevronUp className="w-4 h-4" />
           </button>
         </div>
-        <p className="text-gray-500 text-[10px] mt-2 leading-relaxed">
+        <p className="hidden sm:block text-gray-500 text-[10px] mt-2 leading-relaxed">
           NASA FIRMS uydu verileriyle yakın gerçek zamanlı yangın takibi
         </p>
       </div>
@@ -96,7 +104,7 @@ export default function InfoPanel({
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-1.5">
             <span className="text-gray-400 text-xs uppercase tracking-wider">
-              Aktif Yangın
+              Isı Tespiti
             </span>
             <button
               onClick={() => setShowInfo(true)}
@@ -119,10 +127,22 @@ export default function InfoPanel({
           <>
             <div className="flex items-end gap-2">
               <span className="text-4xl font-bold text-orange-400 leading-none tabular-nums">
-                {fireCount.toLocaleString("tr-TR")}
+                {locationCount.toLocaleString("tr-TR")}
               </span>
-              <span className="text-gray-500 text-sm mb-1">nokta</span>
+              <span className="text-gray-500 text-sm mb-1">ayrı yer</span>
             </div>
+            {pointCount > 0 && (
+              <p className="text-gray-400 text-[11px] mt-2 leading-relaxed">
+                {pointCount.toLocaleString("tr-TR")} nokta
+                {industrialCount > 0 && (
+                  <>
+                    {" · "}
+                    <span className="inline-block w-2 h-2 rounded-full bg-gray-400" />{" "}
+                    {industrialCount.toLocaleString("tr-TR")} sanayi hariç
+                  </>
+                )}
+              </p>
+            )}
             {fetchedAt && (
               <div className="flex items-center gap-1.5 mt-2">
                 <Clock className="w-3 h-3 text-gray-500" />
@@ -179,7 +199,8 @@ export default function InfoPanel({
         </a>
       </p>
 
-      <DataInfoModal isOpen={showInfo} onClose={() => setShowInfo(false)} />
     </div>
+    <DataInfoModal isOpen={showInfo} onClose={() => setShowInfo(false)} />
+    </>
   )
 }

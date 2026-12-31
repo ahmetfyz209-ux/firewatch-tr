@@ -1,13 +1,19 @@
 "use client"
 
 import { useEffect } from "react"
-import { MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet"
+import { MapContainer, TileLayer, ZoomControl, useMap, useMapEvents } from "react-leaflet"
 import type { FirePoint } from "@/types/fire"
 import { FireMarkerLayer } from "./FireMarkerLayer"
 import "leaflet/dist/leaflet.css"
 
 interface FireMapProps {
   fires: FirePoint[]
+  onPopupOpen: () => void
+}
+
+function PopupListener({ onOpen }: { onOpen: () => void }) {
+  useMapEvents({ popupopen: onOpen })
+  return null
 }
 
 function MapAttribution() {
@@ -30,7 +36,7 @@ function FitTurkeyOnMobile() {
     const { x, y } = map.getSize()
     if (x >= 640) return
     map.fitBounds(TURKEY_BOUNDS, {
-      paddingTopLeft: [8, Math.min(430, y * 0.55)],
+      paddingTopLeft: [8, Math.min(430, y * 0.6)],
       paddingBottomRight: [8, 90],
       animate: false,
     })
@@ -38,7 +44,7 @@ function FitTurkeyOnMobile() {
   return null
 }
 
-export default function FireMap({ fires }: FireMapProps) {
+export default function FireMap({ fires, onPopupOpen }: FireMapProps) {
   const cartoKey = process.env.NEXT_PUBLIC_CARTO_API_KEY
   const tileUrl = `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${
     cartoKey ? `?key=${cartoKey}` : ""
@@ -62,6 +68,7 @@ export default function FireMap({ fires }: FireMapProps) {
       <ZoomControl position="bottomright" />
       <MapAttribution />
       <FitTurkeyOnMobile />
+      <PopupListener onOpen={onPopupOpen} />
       <FireMarkerLayer fires={fires} />
     </MapContainer>
   )

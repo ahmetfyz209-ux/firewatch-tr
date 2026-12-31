@@ -65,11 +65,15 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
     // Above this count, skip the animated pulse rings entirely — with
     // thousands of markers, continuously-animating CSS rings are what
     // actually bog phones down, not the marker count itself.
-    const animate = fires.length <= 500
+    const manyFires = fires.length > 500
 
     fires.forEach((fire) => {
+      const industrial = Boolean(fire.industrialSite)
+      const animate = !manyFires && !industrial
       const size = getMarkerSize(fire.frp)
-      const colors = getMarkerColor(fire.brightness)
+      const colors = industrial
+        ? { core: "#9ca3af", ring: "#4b5563" }
+        : getMarkerColor(fire.brightness)
       const wrap = animate ? size * 3 : size
 
       const icon = L.divIcon({
@@ -127,8 +131,8 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
       const popupContent = `
         <div style="min-width:200px;font-family:-apple-system,sans-serif;">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #333;">
-            <span style="font-size:20px;">🔥</span>
-            <span style="font-weight:700;font-size:14px;color:#f97316;">Aktif Yangın Noktası</span>
+            <span style="font-size:20px;">${industrial ? "🏭" : "🔥"}</span>
+            <span style="font-weight:700;font-size:14px;color:${industrial ? "#d1d5db" : "#f97316"};">${industrial ? "Sanayi Isısı (olası)" : "Isı Tespiti"}</span>
           </div>
           <table style="width:100%;border-collapse:collapse;font-size:12px;color:#e5e5e5;">
             <tr>
@@ -172,7 +176,10 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
               <td id="${sicId}-val" style="padding:3px 0;text-align:right;font-weight:600;color:#f59e0b;"></td>
             </tr>
           </table>
-          <button
+          ${industrial ? `
+          <p style="margin-top:10px;font-size:11px;color:#d1d5db;line-height:1.4;">
+            Yakınındaki tesis: <strong>${fire.industrialSite}</strong>. Bu ısı büyük ihtimalle tesisten geliyor; yine de yangın olasılığı dışlanamaz.
+          </p>` : `<button
             id="${btnId}"
             style="
               margin-top:10px;
@@ -189,12 +196,20 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
           >Yayılım Tahmini Göster</button>
           <p style="margin-top:8px;font-size:10px;color:#6b7280;line-height:1.4;">
             ⚠️ Yayılım tahmini bir model çıktısıdır, resmi veri değildir. Gerçek olaylarda AFAD/OGM duyurularını esas alın.
-          </p>
+          </p>`}
         </div>
       `
 
-      const marker = L.marker([fire.lat, fire.lng], { icon })
-      marker.bindPopup(popupContent, { maxWidth: 260 })
+      const marker = L.marker([fire.lat, fire.lng], {
+        icon,
+        zIndexOffset: industrial ? -1000 : 0,
+      })
+      marker.bindPopup(popupContent, {
+        maxWidth: 260,
+        // Sol üstteki panelin altında kalmasın
+        autoPanPaddingTopLeft: window.innerWidth < 640 ? [8, 64] : [288, 16],
+        autoPanPaddingBottomRight: [8, 90],
+      })
 
       marker.on("popupopen", () => {
         const btn = document.getElementById(btnId)
