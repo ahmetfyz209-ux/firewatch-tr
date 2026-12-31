@@ -43,7 +43,7 @@ async function fetchWind(
   url.searchParams.set("latitude", lat.toString())
   url.searchParams.set("longitude", lng.toString())
   url.searchParams.set("hourly", "wind_speed_10m,wind_direction_10m,relative_humidity_2m,temperature_2m")
-  url.searchParams.set("forecast_days", "1")
+  url.searchParams.set("forecast_days", "2")
   url.searchParams.set("wind_speed_unit", "kmh")
   url.searchParams.set("timezone", "UTC")
 
@@ -148,10 +148,10 @@ export async function POST(request: NextRequest) {
     const hWindDir = windData!.hourly.wind_direction_10m[windIdx] ?? windDirDeg
     const hWindSpd = windData!.hourly.wind_speed_10m[windIdx] ?? windSpeedKmh
 
-    // Head direction = downwind direction
-    const headingDeg = hWindDir
+    // Open-Meteo rüzgârın GELDİĞİ yönü verir; yangın ters yöne, rüzgâr altına ilerler.
+    const headingDeg = (hWindDir + 180) % 360
 
-    const rawRate = rothermelRate(hWindSpd, hWindDir, headingDeg, angle_deg, aspect_deg, humidityPercent, temperatureC, fuel.R0, fuel.C, fuel.B)
+    const rawRate = rothermelRate(hWindSpd, headingDeg, headingDeg, angle_deg, aspect_deg, humidityPercent, temperatureC, fuel.R0, fuel.C, fuel.B)
     const ratePerMin = rawRate * frpScale
 
     if (ratePerMin > 100) {

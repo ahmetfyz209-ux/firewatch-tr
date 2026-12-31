@@ -67,6 +67,7 @@ export function computeSlope(
 
 /**
  * Rothermel simplified spread rate (m/min).
+ * windDirDeg: direction the wind blows TOWARD (not the meteorological "from").
  * spreadBearingDeg: direction we're testing spread toward (0-360).
  */
 export function rothermelRate(
@@ -105,7 +106,7 @@ export function rothermelRate(
 /**
  * Builds a 24-point ellipse polygon representing fire spread.
  *
- * The ellipse is oriented along `headingDeg` (main fire direction = wind dir).
+ * The ellipse is oriented along `headingDeg` (main fire direction = downwind).
  * Semi-axes:
  *   head  = distanceM (forward)
  *   back  = distanceM × 0.2 (backward)
@@ -167,7 +168,7 @@ export function closestHourIndex(times: string[], referenceIso: string): number 
   let best = 0
   let bestDiff = Infinity
   for (let i = 0; i < times.length; i++) {
-    const diff = Math.abs(new Date(times[i]).getTime() - ref)
+    const diff = Math.abs(new Date(`${times[i]}Z`).getTime() - ref) // Open-Meteo saatleri UTC, "Z" eki yok
     if (diff < bestDiff) {
       bestDiff = diff
       best = i
