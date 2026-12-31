@@ -45,19 +45,24 @@ export default function DataInfoModal({ isOpen, onClose }: DataInfoModalProps) {
             <ul className="mt-2 space-y-1.5">
               <li>
                 <span className="text-gray-200 font-medium">
-                  VIIRS SNPP
+                  VIIRS
                 </span>{" "}
-                — 375 metre çözünürlük, küçük ve yeni yangınları daha iyi
-                yakalar, gece performansı daha güçlü.
+                — NOAA-20 ve NOAA-21 uyduları, 375 metre çözünürlük. Küçük
+                yangınları daha iyi yakalar. Aynı yangını iki uydu da
+                görebileceği için nokta sayısı yangın sayısı değildir.
               </li>
               <li>
                 <span className="text-gray-200 font-medium">
-                  MODIS NRT
+                  MODIS
                 </span>{" "}
-                — 1 km çözünürlük, daha kaba ama 1999&apos;dan beri
-                kesintisiz veri sağlıyor.
+                — 1 km çözünürlük, daha kaba. Terra uydusu Aralık 2026&apos;da
+                gözlemi bıraktığı için kapsamı azaldı.
               </li>
             </ul>
+            <p className="mt-2">
+              Uydular ısı tespit eder: sanayi tesisleri, gaz bacaları ve anız
+              yakma da haritada nokta olarak görünebilir.
+            </p>
           </section>
 
           <section>

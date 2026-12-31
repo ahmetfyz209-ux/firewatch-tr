@@ -35,7 +35,7 @@ export default function Home() {
   const [fetchedAt, setFetchedAt] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [source, setSource] = useState<FireSource>("VIIRS_SNPP_NRT")
+  const [source, setSource] = useState<FireSource>("VIIRS")
   const [dayRange, setDayRange] = useState<DayRange>(1)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 

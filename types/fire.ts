@@ -10,7 +10,7 @@ export interface FirePoint {
   daynight: string
 }
 
-export type FireSource = "VIIRS_SNPP_NRT" | "MODIS_NRT"
+export type FireSource = "VIIRS" | "MODIS"
 export type DayRange = 1 | 3 | 5
 
 export interface FiresResponse {

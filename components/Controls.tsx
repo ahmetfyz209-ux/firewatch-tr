@@ -1,6 +1,6 @@
 "use client"
 
-import { RefreshCw, Layers, Satellite } from "lucide-react"
+import { RefreshCw, Satellite } from "lucide-react"
 import type { FireSource } from "@/types/fire"
 
 interface ControlsProps {
@@ -10,9 +10,9 @@ interface ControlsProps {
   loading: boolean
 }
 
-const SOURCES: { label: string; value: FireSource; short: string }[] = [
-  { label: "VIIRS SNPP", value: "VIIRS_SNPP_NRT", short: "VIIRS" },
-  { label: "MODIS NRT", value: "MODIS_NRT", short: "MODIS" },
+const SOURCES: { label: string; value: FireSource }[] = [
+  { label: "VIIRS", value: "VIIRS" },
+  { label: "MODIS", value: "MODIS" },
 ]
 
 export default function Controls({
@@ -22,13 +22,15 @@ export default function Controls({
   loading,
 }: ControlsProps) {
   return (
-    <div className="absolute top-4 right-4 z-[1000] flex flex-col gap-2 items-end select-none">
+    <>
       {/* Refresh button */}
       <button
         onClick={onRefresh}
         disabled={loading}
         title="Verileri yenile"
+        aria-label="Verileri yenile"
         className="
+          absolute top-4 right-4 z-[1000]
           w-10 h-10 rounded-xl
           bg-black/85 backdrop-blur-md
           border border-orange-500/30
@@ -44,15 +46,15 @@ export default function Controls({
         <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
       </button>
 
-      {/* Source selector */}
-      <div className="bg-black/85 backdrop-blur-md border border-orange-500/30 rounded-xl p-3 shadow-2xl">
-        <div className="flex items-center gap-1.5 mb-2.5">
+      {/* Source selector: mobilde altta yatay, geniş ekranda sağ üstte dikey */}
+      <div className="absolute bottom-8 left-4 sm:bottom-auto sm:left-auto sm:top-16 sm:right-4 z-[1000] flex items-center gap-3 sm:block bg-black/85 backdrop-blur-md border border-orange-500/30 rounded-xl p-2 pl-3 sm:p-3 shadow-2xl select-none">
+        <div className="flex items-center gap-1.5 sm:mb-2.5">
           <Satellite className="w-3.5 h-3.5 text-gray-400" />
           <span className="text-gray-400 text-[10px] uppercase tracking-widest font-semibold">
             Uydu
           </span>
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex sm:flex-col gap-1.5">
           {SOURCES.map((s) => (
             <button
               key={s.value}
@@ -73,6 +75,6 @@ export default function Controls({
           ))}
         </div>
       </div>
-    </div>
+    </>
   )
 }

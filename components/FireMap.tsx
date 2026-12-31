@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useRef } from "react"
-import { MapContainer, TileLayer, useMap } from "react-leaflet"
+import { useEffect } from "react"
+import { MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet"
 import type { FirePoint } from "@/types/fire"
 import { FireMarkerLayer } from "./FireMarkerLayer"
 import "leaflet/dist/leaflet.css"
@@ -18,6 +18,26 @@ function MapAttribution() {
   return null
 }
 
+const TURKEY_BOUNDS: [[number, number], [number, number]] = [
+  [35.8, 25.7],
+  [42.2, 44.9],
+]
+
+// Telefonda Türkiye'yi üstteki panelin altında kalan boş alana sığdır.
+function FitTurkeyOnMobile() {
+  const map = useMap()
+  useEffect(() => {
+    const { x, y } = map.getSize()
+    if (x >= 640) return
+    map.fitBounds(TURKEY_BOUNDS, {
+      paddingTopLeft: [8, Math.min(430, y * 0.55)],
+      paddingBottomRight: [8, 90],
+      animate: false,
+    })
+  }, [map])
+  return null
+}
+
 export default function FireMap({ fires }: FireMapProps) {
   const cartoKey = process.env.NEXT_PUBLIC_CARTO_API_KEY
   const tileUrl = `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${
@@ -29,7 +49,8 @@ export default function FireMap({ fires }: FireMapProps) {
       center={[39, 35]}
       zoom={6}
       style={{ width: "100%", height: "100%" }}
-      zoomControl={true}
+      zoomSnap={0.5}
+      zoomControl={false}
       attributionControl={true}
     >
       <TileLayer
@@ -38,7 +59,9 @@ export default function FireMap({ fires }: FireMapProps) {
         subdomains="abcd"
         maxZoom={19}
       />
+      <ZoomControl position="bottomright" />
       <MapAttribution />
+      <FitTurkeyOnMobile />
       <FireMarkerLayer fires={fires} />
     </MapContainer>
   )

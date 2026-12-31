@@ -38,6 +38,13 @@ function confidenceLabel(conf: string): string {
   return conf
 }
 
+const SATELLITE_NAMES: Record<string, string> = {
+  N20: "NOAA-20",
+  N21: "NOAA-21",
+  T: "Terra",
+  A: "Aqua",
+}
+
 const SPREAD_STYLES: Record<number, { color: string; opacity: number }> = {
   1: { color: "#ff6b00", opacity: 0.4 },
   3: { color: "#ff0000", opacity: 0.3 },
@@ -112,7 +119,7 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
         popupAnchor: [0, -(wrap / 2)],
       })
 
-      const satellite = fire.satellite || "N/A"
+      const satellite = SATELLITE_NAMES[fire.satellite] ?? (fire.satellite || "N/A")
       const btnId = `spread-btn-${fire.lat.toFixed(6)}-${fire.lng.toFixed(6)}`
       const nemId = `nem-${btnId}`
       const sicId = `sic-${btnId}`

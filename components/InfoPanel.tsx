@@ -14,7 +14,7 @@ interface InfoPanelProps {
 }
 
 const DAY_OPTIONS: { label: string; value: DayRange }[] = [
-  { label: "Bugün", value: 1 },
+  { label: "24 Saat", value: 1 },
   { label: "3 Gün", value: 3 },
   { label: "5 Gün", value: 5 },
 ]
@@ -61,7 +61,7 @@ export default function InfoPanel({
   }
 
   return (
-    <div className="absolute top-4 left-4 z-[1000] w-64 max-w-[calc(100vw-2rem)] select-none">
+    <div className="absolute top-4 left-4 z-[1000] w-64 max-w-[calc(100vw-5.5rem)] select-none">
       {/* Logo */}
       <div className="bg-black/85 backdrop-blur-md border border-orange-500/30 rounded-xl p-4 mb-3 shadow-2xl">
         <div className="flex items-start justify-between gap-2">
@@ -167,13 +167,13 @@ export default function InfoPanel({
       </div>
 
       {/* Disclaimer & data attribution */}
-      <p className="text-gray-600 text-[9px] mt-3 px-1 leading-relaxed">
+      <p className="bg-black/70 rounded-lg text-gray-300 text-[10px] mt-2 px-3 py-2 leading-relaxed">
         Resmi bir uyarı kaynağı değildir, AFAD/OGM yerine geçmez. Hava verisi:{" "}
         <a
           href="https://open-meteo.com"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-gray-400"
+          className="underline hover:text-white"
         >
           Open-Meteo.com
         </a>

@@ -9,7 +9,7 @@ interface ErrorBannerProps {
 
 export default function ErrorBanner({ message, onDismiss }: ErrorBannerProps) {
   return (
-    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[1000] max-w-sm w-full px-4">
+    <div className="absolute bottom-24 sm:bottom-6 left-1/2 -translate-x-1/2 z-[1000] max-w-sm w-full px-4">
       <div className="bg-red-950/95 backdrop-blur-md border border-red-500/50 rounded-xl p-4 shadow-2xl flex items-start gap-3">
         <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
