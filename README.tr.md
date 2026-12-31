@@ -18,7 +18,7 @@ FireWatch aynı günü artık **8 ayrı yer** olarak gösteriyor. 60 sanayi nokt
 2. **Sınır.** Türkiye dışındaki noktalar çıkarılır. Sınır verisi yaklaşık olduğu için 2 km pay bırakılır.
 3. **Sanayi filtresi.** Bilinen 88 tesisin 1–2 km yakınındaki noktalar gri gösterilir. 50 MW ve üzeri ısılar, gerçek yangın olabileceği için her zaman sayılır.
 4. **Gruplama.** Birbirine 1 km'den (MODIS için 2 km) yakın noktalar tek yer sayılır.
-5. **Yayılma tahmini.** Seçilen nokta için basitleştirilmiş Rothermel tipi bir model; saatlik rüzgâr, nem, sıcaklık ve eğimi kullanarak 1, 3 ve 6 saatlik alanları çizer.
+5. **Yayılma tahmini.** Seçilen nokta için basitleştirilmiş Rothermel tipi bir model; saatlik rüzgâr, nem, sıcaklık ve eğimi kullanarak 1, 3 ve 6 saatlik alanları çizer. Hız, gözlenen yangınlara dayanarak rüzgâr hızının %10'uyla, çayırda %20'siyle sınırlanır ([Cruz ve Alexander 2019](https://doi.org/10.1007/s13595-019-0829-8), [Cruz ve ark. 2022](https://doi.org/10.3390/fire5020055)).
 
 ## Sınırlamalar
 

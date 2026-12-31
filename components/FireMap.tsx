@@ -3,12 +3,16 @@
 import { useEffect } from "react"
 import { MapContainer, TileLayer, ZoomControl, useMap, useMapEvents } from "react-leaflet"
 import type { FirePoint } from "@/types/fire"
+import type { SpreadResponse } from "@/types/spread"
 import { FireMarkerLayer } from "./FireMarkerLayer"
+import { SpreadLayer } from "./SpreadLayer"
 import "leaflet/dist/leaflet.css"
 
 interface FireMapProps {
   fires: FirePoint[]
   onPopupOpen: () => void
+  spread: SpreadResponse | null
+  onSpread: (data: SpreadResponse) => void
 }
 
 function PopupListener({ onOpen }: { onOpen: () => void }) {
@@ -44,7 +48,7 @@ function FitTurkeyOnMobile() {
   return null
 }
 
-export default function FireMap({ fires, onPopupOpen }: FireMapProps) {
+export default function FireMap({ fires, onPopupOpen, spread, onSpread }: FireMapProps) {
   const cartoKey = process.env.NEXT_PUBLIC_CARTO_API_KEY
   const tileUrl = `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${
     cartoKey ? `?key=${cartoKey}` : ""
@@ -69,7 +73,8 @@ export default function FireMap({ fires, onPopupOpen }: FireMapProps) {
       <MapAttribution />
       <FitTurkeyOnMobile />
       <PopupListener onOpen={onPopupOpen} />
-      <FireMarkerLayer fires={fires} />
+      <SpreadLayer spread={spread} />
+      <FireMarkerLayer fires={fires} onSpread={onSpread} />
     </MapContainer>
   )
 }

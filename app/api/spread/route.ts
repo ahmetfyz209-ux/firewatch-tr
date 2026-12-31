@@ -10,8 +10,10 @@ import {
   computeSlope,
   rothermelRate,
   buildFireEllipse,
-  destinationPoint,
   closestHourIndex,
+  maxSpreadRate,
+  toDeg,
+  toRad,
 } from "@/lib/spread"
 import { getFuelType, FUEL_PARAMS } from "@/lib/fuel"
 
@@ -139,44 +141,50 @@ export async function POST(request: NextRequest) {
   // FRP scaling: stronger fire → slightly faster base (capped at 3×)
   const frpScale = Math.min(Math.sqrt(frp / 2.0), 3.0)
 
-  // Build predictions
+  // Build predictions: her saatin kendi rüzgârı, nemi ve sıcaklığıyla ilerleyip topla.
+  // Böylece uzun süreli alan, rüzgâr dinse bile kısa süreliden küçük çıkmaz.
+  const hourly = windData.hourly
   const predictions = hours.map((h) => {
-    const windIdx = Math.min(
-      nowIdx + h,
-      windData!.hourly.wind_speed_10m.length - 1
-    )
-    const hWindDir = windData!.hourly.wind_direction_10m[windIdx] ?? windDirDeg
-    const hWindSpd = windData!.hourly.wind_speed_10m[windIdx] ?? windSpeedKmh
+    let distanceM = 0
+    let north = 0
+    let east = 0
 
-    // Open-Meteo rüzgârın GELDİĞİ yönü verir; yangın ters yöne, rüzgâr altına ilerler.
-    const headingDeg = (hWindDir + 180) % 360
+    for (let i = 0; i < h; i++) {
+      const idx = Math.min(nowIdx + i, hourly.time.length - 1)
+      const speed = hourly.wind_speed_10m[idx] ?? windSpeedKmh
+      // Open-Meteo rüzgârın GELDİĞİ yönü verir; yangın ters yöne, rüzgâr altına ilerler.
+      const heading = ((hourly.wind_direction_10m[idx] ?? windDirDeg) + 180) % 360
+      const modelRate =
+        rothermelRate(
+          speed,
+          heading,
+          heading,
+          angle_deg,
+          aspect_deg,
+          hourly.relative_humidity_2m?.[idx] ?? humidityPercent,
+          hourly.temperature_2m?.[idx] ?? temperatureC,
+          fuel.R0,
+          fuel.C,
+          fuel.B
+        ) * frpScale
+      const ratePerMin = Math.min(modelRate, maxSpreadRate(speed, fuelType))
 
-    const rawRate = rothermelRate(hWindSpd, headingDeg, headingDeg, angle_deg, aspect_deg, humidityPercent, temperatureC, fuel.R0, fuel.C, fuel.B)
-    const ratePerMin = rawRate * frpScale
-
-    if (ratePerMin > 100) {
-      console.error(
-        `[spread] HATA: hız ${ratePerMin.toFixed(1)} m/min > 100 — formül hatası olabilir`,
-        { hWindSpd, hWindDir, angle_deg, frpScale }
-      )
-    } else if (ratePerMin > 30) {
-      console.warn(
-        `[spread] UYARI: yüksek yayılım hızı ${ratePerMin.toFixed(1)} m/min (${(ratePerMin * 60 / 1000).toFixed(2)} km/h)`,
-        { hWindSpd, hWindDir, angle_deg }
-      )
+      const step = ratePerMin * 60 * Math.min(1, h - i)
+      distanceM += step
+      north += step * Math.cos(toRad(heading))
+      east += step * Math.sin(toRad(heading))
     }
 
-    const durationMin = h * 60
-    const distanceM = ratePerMin * durationMin
-
-    const polygon = buildFireEllipse(lat, lng, headingDeg, distanceM)
+    const headingDeg = (toDeg(Math.atan2(east, north)) + 360) % 360
+    const ratePerMin = distanceM / (h * 60)
 
     return {
       hours: h,
       spread_rate_m_per_min: Math.round(ratePerMin * 100) / 100,
-      spread_rate_km_per_h: Math.round(ratePerMin * 60 / 10) / 100,
+      spread_rate_km_per_h: Math.round((ratePerMin * 60) / 10) / 100,
       distance_m: Math.round(distanceM),
-      polygon,
+      heading_deg: Math.round(headingDeg) % 360,
+      polygon: buildFireEllipse(lat, lng, headingDeg, distanceM),
     }
   })
 
@@ -185,7 +193,7 @@ export async function POST(request: NextRequest) {
     temperature_celsius: Math.round(temperatureC * 10) / 10,
   }
 
-  const response: SpreadResponse & { elevation_source: string } = {
+  const response: SpreadResponse = {
     fire_point: { lat, lng },
     wind: { direction_deg: windDirDeg, speed_kmh: windSpeedKmh },
     slope: { angle_deg: Math.round(angle_deg * 10) / 10, aspect_deg: Math.round(aspect_deg) },

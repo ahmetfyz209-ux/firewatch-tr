@@ -104,6 +104,19 @@ export function rothermelRate(
 }
 
 /**
+ * Yangın hızı için üst sınır (m/dk). Sadeleştirilmiş model rüzgârın etkisini
+ * çok abartabiliyor; gözlenen büyük yangınlarda hız, rüzgârın yaklaşık
+ * %10'u (orman, makilik) ya da %20'si (çayır) kadardır:
+ *   Cruz & Alexander 2019, doi:10.1007/s13595-019-0829-8
+ *   Cruz, Alexander & Kilinc 2022, doi:10.3390/fire5020055
+ * Rüzgârsız havada 0,3 km/sa taban değeri bizim varsayımımızdır.
+ */
+export function maxSpreadRate(windSpeedKmh: number, fuelType: string): number {
+  const share = fuelType === "grassland" ? 0.2 : 0.1
+  return (Math.max(share * windSpeedKmh, 0.3) * 1000) / 60
+}
+
+/**
  * Builds a 24-point ellipse polygon representing fire spread.
  *
  * The ellipse is oriented along `headingDeg` (main fire direction = downwind).

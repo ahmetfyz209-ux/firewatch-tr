@@ -6,6 +6,7 @@ export interface SpreadRequest {
 }
 
 export interface WindData {
+  /** Rüzgârın GELDİĞİ yön (meteoroloji kuralı) */
   direction_deg: number
   speed_kmh: number
 }
@@ -18,7 +19,10 @@ export interface SlopeData {
 export interface SpreadPrediction {
   hours: number
   spread_rate_m_per_min: number
+  spread_rate_km_per_h: number
   distance_m: number
+  /** Yangının ilerlediği yön (kuzeyden saat yönünde) */
+  heading_deg: number
   polygon: [number, number][]
 }
 
@@ -34,6 +38,7 @@ export interface SpreadResponse {
   weather: WeatherData
   fuel_type: string
   predictions: SpreadPrediction[]
+  elevation_source: "open-elevation" | "flat-fallback"
 }
 
 export interface OpenMeteoResponse {

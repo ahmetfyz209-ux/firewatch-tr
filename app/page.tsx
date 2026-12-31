@@ -3,8 +3,10 @@
 import dynamic from "next/dynamic"
 import { useState, useEffect, useCallback, useRef } from "react"
 import type { FirePoint, FireSource, DayRange, FiresResponse } from "@/types/fire"
+import type { SpreadResponse } from "@/types/spread"
 import InfoPanel from "@/components/InfoPanel"
 import Controls from "@/components/Controls"
+import SpreadCard from "@/components/SpreadCard"
 import ErrorBanner from "@/components/ErrorBanner"
 
 const FireMap = dynamic(() => import("@/components/FireMap"), {
@@ -34,6 +36,7 @@ export default function Home() {
   const [fires, setFires] = useState<FirePoint[]>([])
   const [locationCount, setLocationCount] = useState(0)
   const [fetchedAt, setFetchedAt] = useState<string | null>(null)
+  const [spread, setSpread] = useState<SpreadResponse | null>(null)
   const [panelCollapsed, setPanelCollapsed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -88,12 +91,13 @@ export default function Home() {
 
   // Telefonda nokta detayı panelin altında kalmasın
   const handlePopupOpen = useCallback(() => {
+    setSpread(null)
     if (window.innerWidth < 640) setPanelCollapsed(true)
   }, [])
 
   return (
     <div style={{ width: "100vw", height: "100dvh", position: "relative", overflow: "hidden" }}>
-      <FireMap fires={fires} onPopupOpen={handlePopupOpen} />
+      <FireMap fires={fires} onPopupOpen={handlePopupOpen} spread={spread} onSpread={setSpread} />
 
       <InfoPanel
         locationCount={locationCount}
@@ -101,7 +105,10 @@ export default function Home() {
         industrialCount={fires.filter((f) => f.industrialSite).length}
         fetchedAt={fetchedAt}
         dayRange={dayRange}
-        onDayRangeChange={(d) => setDayRange(d)}
+        onDayRangeChange={(d) => {
+          setSpread(null)
+          setDayRange(d)
+        }}
         loading={loading}
         collapsed={panelCollapsed}
         onCollapsedChange={setPanelCollapsed}
@@ -109,10 +116,15 @@ export default function Home() {
 
       <Controls
         source={source}
-        onSourceChange={(s) => setSource(s)}
+        onSourceChange={(s) => {
+          setSpread(null)
+          setSource(s)
+        }}
         onRefresh={() => fetchFires(false)}
         loading={loading}
       />
+
+      {spread && <SpreadCard spread={spread} onClose={() => setSpread(null)} />}
 
       {error && (
         <ErrorBanner message={error} onDismiss={() => setError(null)} />

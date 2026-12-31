@@ -4,11 +4,11 @@ import { useEffect, useRef } from "react"
 import { useMap } from "react-leaflet"
 import L from "leaflet"
 import type { FirePoint } from "@/types/fire"
-import type { FuelType } from "@/lib/fuel"
-import { FUEL_LABELS } from "@/lib/fuel"
+import type { SpreadResponse } from "@/types/spread"
 
 interface FireMarkerLayerProps {
   fires: FirePoint[]
+  onSpread: (data: SpreadResponse) => void
 }
 
 function getMarkerSize(frp: number): number {
@@ -45,16 +45,9 @@ const SATELLITE_NAMES: Record<string, string> = {
   A: "Aqua",
 }
 
-const SPREAD_STYLES: Record<number, { color: string; opacity: number }> = {
-  1: { color: "#ff6b00", opacity: 0.4 },
-  3: { color: "#ff0000", opacity: 0.3 },
-  6: { color: "#990000", opacity: 0.2 },
-}
-
-export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
+export function FireMarkerLayer({ fires, onSpread }: FireMarkerLayerProps) {
   const map = useMap()
   const layerRef = useRef<L.LayerGroup | null>(null)
-  const spreadLayerRef = useRef<L.LayerGroup | null>(null)
 
   useEffect(() => {
     if (layerRef.current) {
@@ -125,9 +118,6 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
 
       const satellite = SATELLITE_NAMES[fire.satellite] ?? (fire.satellite || "N/A")
       const btnId = `spread-btn-${fire.lat.toFixed(6)}-${fire.lng.toFixed(6)}`
-      const nemId = `nem-${btnId}`
-      const sicId = `sic-${btnId}`
-      const fuelId = `fuel-${btnId}`
       const popupContent = `
         <div style="min-width:200px;font-family:-apple-system,sans-serif;">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #333;">
@@ -162,18 +152,6 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
             <tr>
               <td style="padding:3px 0;color:#999;">Konum</td>
               <td style="padding:3px 0;text-align:right;font-size:11px;">${fire.lat.toFixed(4)}°N, ${fire.lng.toFixed(4)}°E</td>
-            </tr>
-            <tr id="${fuelId}" style="display:none;">
-              <td style="padding:3px 0;color:#999;">Yakıt Tipi</td>
-              <td id="${fuelId}-val" style="padding:3px 0;text-align:right;font-weight:600;color:#a3e635;"></td>
-            </tr>
-            <tr id="${nemId}" style="display:none;">
-              <td style="padding:3px 0;color:#999;">Nem</td>
-              <td id="${nemId}-val" style="padding:3px 0;text-align:right;font-weight:600;color:#60a5fa;"></td>
-            </tr>
-            <tr id="${sicId}" style="display:none;">
-              <td style="padding:3px 0;color:#999;">Sıcaklık</td>
-              <td id="${sicId}-val" style="padding:3px 0;text-align:right;font-weight:600;color:#f59e0b;"></td>
             </tr>
           </table>
           ${industrial ? `
@@ -227,51 +205,13 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
             })
 
             if (!res.ok) throw new Error(`HTTP ${res.status}`)
-            const data = await res.json()
-
-            if (data.fuel_type) {
-              const fuelRow = document.getElementById(fuelId)
-              const fuelVal = document.getElementById(`${fuelId}-val`)
-              if (fuelRow) fuelRow.style.display = ""
-              if (fuelVal) fuelVal.textContent = FUEL_LABELS[data.fuel_type as FuelType] ?? data.fuel_type
-            }
-            if (data.weather) {
-              const nemRow = document.getElementById(nemId)
-              const sicRow = document.getElementById(sicId)
-              const nemVal = document.getElementById(`${nemId}-val`)
-              const sicVal = document.getElementById(`${sicId}-val`)
-              if (nemRow) nemRow.style.display = ""
-              if (sicRow) sicRow.style.display = ""
-              if (nemVal) nemVal.textContent = `%${data.weather.humidity_percent}`
-              if (sicVal) sicVal.textContent = `${data.weather.temperature_celsius}°C`
-            }
-
-            if (spreadLayerRef.current) {
-              map.removeLayer(spreadLayerRef.current)
-            }
-            const spreadLayer = L.layerGroup()
-
-            // Draw largest first so smaller polygons render on top
-            const sorted = [...data.predictions].sort(
-              (a: { hours: number }, b: { hours: number }) => b.hours - a.hours
-            )
-            sorted.forEach((pred: { hours: number; polygon: [number, number][] }) => {
-              const style = SPREAD_STYLES[pred.hours]
-              if (!style) return
-              L.polygon(pred.polygon, {
-                color: style.color,
-                fillColor: style.color,
-                fillOpacity: style.opacity,
-                weight: 1,
-                opacity: 0.8,
-              }).addTo(spreadLayer)
-            })
-
-            spreadLayer.addTo(map)
-            spreadLayerRef.current = spreadLayer
+            const data: SpreadResponse = await res.json()
 
             btn.textContent = "Yayılım Tahmini Göster"
             btn.removeAttribute("disabled")
+            // Kutu, çizilen alanın üstünü kapatmasın
+            map.closePopup()
+            onSpread(data)
           } catch {
             alert("Yayılım tahmini hesaplanamadı. Lütfen tekrar deneyin.")
             btn.textContent = "Yayılım Tahmini Göster"
@@ -290,11 +230,8 @@ export function FireMarkerLayer({ fires }: FireMarkerLayerProps) {
       if (layerRef.current) {
         map.removeLayer(layerRef.current)
       }
-      if (spreadLayerRef.current) {
-        map.removeLayer(spreadLayerRef.current)
-      }
     }
-  }, [fires, map])
+  }, [fires, map, onSpread])
 
   return null
 }

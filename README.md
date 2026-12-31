@@ -18,7 +18,7 @@ FireWatch now shows that day as **8 locations**. The 60 industrial points stay o
 2. **Clip.** Points outside Türkiye are dropped, with a 2 km margin because the border data is approximate.
 3. **Filter.** Points within 1–2 km of 88 known industrial sites are marked grey. Anything at 50 MW or more is always counted, in case it is a real fire.
 4. **Group.** Points within 1 km of each other (2 km for MODIS) count as one location.
-5. **Estimate spread.** For a selected point, a simplified Rothermel-style model uses hourly wind, humidity, temperature and slope to draw 1, 3 and 6 hour outlines.
+5. **Estimate spread.** For a selected point, a simplified Rothermel-style model uses hourly wind, humidity, temperature and slope to draw 1, 3 and 6 hour outlines. Speed is capped at 10% of wind speed, or 20% in grassland, following observed wildfires ([Cruz & Alexander 2019](https://doi.org/10.1007/s13595-019-0829-8), [Cruz et al. 2022](https://doi.org/10.3390/fire5020055)).
 
 ## Limitations
 
